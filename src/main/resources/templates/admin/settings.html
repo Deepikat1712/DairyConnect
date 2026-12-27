@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{common/layout :: dashboard('Pricing settings', ${active}, ~{::main})}">
+<body>
+<main>
+<h1 class="page-title">Pricing settings</h1>
+<p class="page-sub">Change business pricing without touching source code. New values apply to new registrations and new completed orders.</p>
+<form th:action="@{/admin/settings}" method="post" class="panel" style="max-width:640px">
+  <div class="mb-3" th:each="e : ${values}"><label class="form-label" th:for="${e.key}" th:text="${labels[e.key]}">Label</label>
+    <input class="form-control" type="number" step="0.01" min="0" th:id="${e.key}" th:name="${e.key}" th:value="${e.value}" required></div>
+  <div class="note mb-3">Example: a ₹20 delivery charge with 5% commission gives the partner ₹19 and DairyConnect ₹1. A 3% performance charge on ₹2,000 of eligible earnings is ₹60. Charges apply to gross completed-order earnings, not profit.</div>
+  <button class="btn btn-primary">Save settings</button></form>
+</main>
+</body>
+</html>

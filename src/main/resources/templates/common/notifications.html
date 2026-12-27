@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{common/layout :: dashboard('Notifications', ${active}, ~{::main})}">
+<body>
+<main>
+<div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+  <div><h1 class="page-title">Notifications</h1><p class="page-sub">Latest 50 updates about your orders and account.</p></div>
+  <form th:action="@{/notifications/read-all}" method="post"><button class="btn btn-outline-primary btn-sm">Mark all as read</button></form>
+</div>
+<div class="panel p-0">
+  <div class="list-group list-group-flush">
+    <div class="list-group-item d-flex gap-3 align-items-start" th:each="n : ${items}" th:classappend="${!n.seen} ? 'bg-warning-subtle'">
+      <i class="bi bi-bell mt-1"></i>
+      <div class="flex-grow-1"><div th:text="${n.message}">msg</div><small class="text-muted" th:text="${@fmt.dateTime(n.createdAt)}">time</small></div>
+      <a class="btn btn-sm btn-outline-secondary" th:if="${n.link != null}" th:href="@{${n.link}}">Open</a>
+    </div>
+    <div class="empty" th:if="${#lists.isEmpty(items)}"><i class="bi bi-bell-slash"></i>You are all caught up.</div>
+  </div>
+</div>
+</main>
+</body>
+</html>

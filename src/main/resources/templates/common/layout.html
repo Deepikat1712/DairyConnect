@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" th:fragment="dashboard(title, active, content)" lang="en">
+<head th:replace="~{common/head :: head(${title})}"></head>
+<body class="app">
+  <aside class="side" aria-label="Main navigation">
+    <a class="brand" th:href="@{/dashboard}"><i class="bi bi-droplet-half text-warning"></i>DairyConnect</a>
+    <nav class="nav flex-column">
+      <th:block sec:authorize="hasRole('FARMER')">
+        <a class="nav-link" th:classappend="${active=='dashboard'}?'active'" th:href="@{/farmer/dashboard}"><i class="bi bi-speedometer2"></i>Dashboard</a>
+        <a class="nav-link" th:classappend="${active=='availability'}?'active'" th:href="@{/farmer/availability}"><i class="bi bi-bucket"></i>Milk &amp; availability</a>
+        <a class="nav-link" th:classappend="${active=='bookings'}?'active'" th:href="@{/farmer/bookings}"><i class="bi bi-journal-check"></i>Bookings</a>
+        <a class="nav-link" th:classappend="${active=='requests'}?'active'" th:href="@{/farmer/requests}"><i class="bi bi-truck"></i>Collection requests</a>
+        <a class="nav-link" th:classappend="${active=='history'}?'active'" th:href="@{/farmer/bookings(view='history')}"><i class="bi bi-clock-history"></i>Order history</a>
+        <a class="nav-link" th:classappend="${active=='earnings'}?'active'" th:href="@{/farmer/earnings}"><i class="bi bi-cash-coin"></i>Earnings</a>
+        <a class="nav-link" th:classappend="${active=='subscription'}?'active'" th:href="@{/subscription}"><i class="bi bi-star"></i>My plan</a>
+        <a class="nav-link" th:classappend="${active=='profile'}?'active'" th:href="@{/farmer/profile}"><i class="bi bi-person-circle"></i>Profile</a>
+      </th:block>
+      <th:block sec:authorize="hasRole('CONSUMER')">
+        <a class="nav-link" th:classappend="${active=='dashboard'}?'active'" th:href="@{/consumer/dashboard}"><i class="bi bi-speedometer2"></i>Dashboard</a>
+        <a class="nav-link" th:classappend="${active=='search'}?'active'" th:href="@{/consumer/search}"><i class="bi bi-search"></i>Find farmers</a>
+        <a class="nav-link" th:classappend="${active=='delivery'}?'active'" th:href="@{/consumer/delivery}"><i class="bi bi-bicycle"></i>Request home delivery</a>
+        <a class="nav-link" th:classappend="${active=='orders'}?'active'" th:href="@{/consumer/orders}"><i class="bi bi-bag-check"></i>My orders</a>
+        <a class="nav-link" th:classappend="${active=='payments'}?'active'" th:href="@{/consumer/payments}"><i class="bi bi-receipt"></i>Payments &amp; reviews</a>
+        <a class="nav-link" th:classappend="${active=='profile'}?'active'" th:href="@{/consumer/profile}"><i class="bi bi-person-circle"></i>Profile</a>
+      </th:block>
+      <th:block sec:authorize="hasRole('DELIVERY_PARTNER')">
+        <a class="nav-link" th:classappend="${active=='dashboard'}?'active'" th:href="@{/delivery/dashboard}"><i class="bi bi-speedometer2"></i>Dashboard</a>
+        <a class="nav-link" th:classappend="${active=='available'}?'active'" th:href="@{/delivery/available}"><i class="bi bi-inbox"></i>Available requests</a>
+        <a class="nav-link" th:classappend="${active=='orders'}?'active'" th:href="@{/delivery/orders}"><i class="bi bi-box-seam"></i>My deliveries</a>
+        <a class="nav-link" th:classappend="${active=='completed'}?'active'" th:href="@{/delivery/orders(view='completed')}"><i class="bi bi-check2-all"></i>Completed</a>
+        <a class="nav-link" th:classappend="${active=='earnings'}?'active'" th:href="@{/delivery/earnings}"><i class="bi bi-cash-coin"></i>Earnings</a>
+        <a class="nav-link" th:classappend="${active=='subscription'}?'active'" th:href="@{/subscription}"><i class="bi bi-star"></i>Plan &amp; commission</a>
+        <a class="nav-link" th:classappend="${active=='profile'}?'active'" th:href="@{/delivery/profile}"><i class="bi bi-person-circle"></i>Profile</a>
+      </th:block>
+      <th:block sec:authorize="hasRole('ADMIN')">
+        <a class="nav-link" th:classappend="${active=='dashboard'}?'active'" th:href="@{/admin/dashboard}"><i class="bi bi-speedometer2"></i>Overview</a>
+        <a class="nav-link" th:classappend="${active=='users'}?'active'" th:href="@{/admin/users}"><i class="bi bi-people"></i>Accounts</a>
+        <a class="nav-link" th:classappend="${active=='orders'}?'active'" th:href="@{/admin/orders}"><i class="bi bi-bag-check"></i>Orders</a>
+        <a class="nav-link" th:classappend="${active=='complaints'}?'active'" th:href="@{/admin/complaints}"><i class="bi bi-flag"></i>Complaints</a>
+        <a class="nav-link" th:classappend="${active=='settings'}?'active'" th:href="@{/admin/settings}"><i class="bi bi-sliders"></i>Pricing settings</a>
+        <a class="nav-link" th:classappend="${active=='plans'}?'active'" th:href="@{/admin/plans}"><i class="bi bi-star"></i>Subscription plans</a>
+        <a class="nav-link" th:classappend="${active=='revenue'}?'active'" th:href="@{/admin/revenue}"><i class="bi bi-graph-up-arrow"></i>Revenue</a>
+      </th:block>
+      <div class="nav-group">Account</div>
+      <a class="nav-link" th:classappend="${active=='notifications'}?'active'" th:href="@{/notifications}">
+        <i class="bi bi-bell"></i>Notifications
+        <span class="badge text-bg-warning" th:if="${unreadCount != null and unreadCount > 0}" th:text="${unreadCount}">0</span>
+      </a>
+      <a class="nav-link" th:classappend="${active=='complaints'}?'active'" th:href="@{/complaints}" sec:authorize="!hasRole('ADMIN')"><i class="bi bi-flag"></i>Help &amp; complaints</a>
+    </nav>
+  </aside>
+
+  <div class="main-wrap">
+    <header class="topbar">
+      <button class="btn btn-outline-primary btn-sm d-lg-none" id="sideToggle" type="button" aria-label="Open menu"><i class="bi bi-list"></i></button>
+      <div class="ms-auto d-flex align-items-center gap-3">
+        <span class="text-muted small d-none d-sm-inline" th:if="${currentUser != null}">
+          <i class="bi bi-person-circle"></i> <span th:text="${currentUser.fullName}">Name</span>
+          <span class="badge text-bg-light border" th:text="${currentUser.role.label}">Role</span>
+        </span>
+        <form th:action="@{/logout}" method="post" class="m-0">
+          <button class="btn btn-sm btn-outline-secondary" type="submit"><i class="bi bi-box-arrow-right"></i> Log out</button>
+        </form>
+      </div>
+    </header>
+    <div class="content">
+      <div class="alert alert-success alert-dismissible fade show" role="alert" th:if="${success}">
+        <i class="bi bi-check-circle me-1"></i><span th:text="${success}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+      </div>
+      <div class="alert alert-danger alert-dismissible fade show" role="alert" th:if="${error}">
+        <i class="bi bi-exclamation-triangle me-1"></i><span th:text="${error}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+      </div>
+      <div th:replace="${content}"></div>
+    </div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script th:if="${map}" src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script th:src="@{/js/app.js}"></script>
+</body>
+</html>

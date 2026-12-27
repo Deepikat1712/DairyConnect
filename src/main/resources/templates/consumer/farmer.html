@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{common/layout :: dashboard('Farmer profile', ${active}, ~{::main})}">
+<body>
+<main>
+<a th:href="@{/consumer/search}" class="small"><i class="bi bi-arrow-left"></i> Back to search</a>
+<div class="row g-3 mt-1">
+  <div class="col-lg-7">
+    <div class="panel mb-3">
+      <div class="d-flex justify-content-between flex-wrap gap-2"><h1 class="page-title mb-0" th:text="${card.farmName}">Farm</h1><span class="badge text-bg-light border align-self-start" th:text="${card.milkType.label}">Cow</span></div>
+      <div class="text-muted"><i class="bi bi-geo-alt"></i> <span th:text="${card.village} + (${card.area} != null ? ', ' + ${card.area} : '') + ', ' + ${card.city}">loc</span></div>
+      <div class="my-2" th:text="${@fmt.rating(card.rating, card.ratingCount)}">rating</div>
+      <p th:if="${farmerDescription != null}" th:text="${farmerDescription}">about</p>
+      <div class="price fs-3"><span th:text="${@fmt.money(card.pricePerLitre)}">₹50</span> <span class="fs-6 fw-normal">per litre</span></div>
+      <div class="secret-note mt-3"><i class="bi bi-lock"></i> The exact farm address is shown after the farmer confirms your booking.</div>
+    </div>
+    <div class="panel mb-3"><h5>Milk available</h5>
+      <div class="table-wrap"><table class="table"><thead><tr><th>Date</th><th>Slot</th><th>Remaining</th></tr></thead><tbody>
+        <tr th:each="a : ${upcoming}"><td th:text="${@fmt.date(a.availableDate)}">d</td><td th:text="${a.slot.label}">s</td><td><span class="litres" th:classappend="${a.remaining.signum() <= 0} ? 'none'" th:text="${@fmt.qty(a.remaining)}">x</span></td></tr>
+        <tr th:if="${#lists.isEmpty(upcoming)}"><td colspan="3" class="empty">No milk listed yet.</td></tr></tbody></table></div></div>
+    <div class="panel"><h5>Reviews</h5>
+      <div th:each="r : ${reviews}" class="border-bottom py-2"><b th:text="${r.rating} + ' / 5'">5</b> <span class="small text-muted" th:text="${@fmt.date(r.createdAt.toLocalDate())}">d</span><div th:text="${r.reviewText}">text</div></div>
+      <div class="empty" th:if="${#lists.isEmpty(reviews)}">No reviews yet.</div></div>
+  </div>
+  <div class="col-lg-5">
+    <form class="panel" th:action="@{/consumer/farmers/{id}/book(id=${card.productId})}" method="post">
+      <h5>Book for direct pickup</h5>
+      <div class="mb-3"><label class="form-label" for="date">Date</label><input class="form-control" type="date" id="date" name="date" th:value="${date}" th:min="${today}" th:max="${maxDate}" required></div>
+      <div class="mb-3"><label class="form-label" for="slot">Time slot</label><select class="form-select" id="slot" name="slot"><option th:each="s : ${slots}" th:value="${s}" th:text="${s.label}">Morning</option></select></div>
+      <div class="mb-3"><label class="form-label" for="quantity">Quantity (litres)</label><input class="form-control" type="number" id="quantity" name="quantity" min="0.5" max="50" step="0.5" value="1" th:attr="data-price=${card.pricePerLitre}" required></div>
+      <div class="note mb-3"><div class="d-flex justify-content-between"><span>Milk price</span><b id="totalOut" th:text="${@fmt.money(card.pricePerLitre)}">₹50</b></div>
+        <div class="d-flex justify-content-between"><span>Delivery charge</span><b>₹0.00</b></div>
+        <div class="d-flex justify-content-between"><span>Platform commission</span><b>₹0.00</b></div>
+        <hr class="my-2"><small>Pay cash when you collect the milk. Direct pickup has no delivery charge or commission.</small></div>
+      <button class="btn btn-primary w-100" type="submit">Place booking</button>
+      <div class="text-center mt-3 small">Prefer home delivery? <a th:href="@{/consumer/delivery}">Request a delivery partner</a></div>
+    </form>
+  </div>
+</div>
+</main>
+</body>
+</html>

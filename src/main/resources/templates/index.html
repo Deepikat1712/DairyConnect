@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{common/site :: site('Fresh milk from your neighbourhood', ~{::main})}">
+<body>
+<main>
+<section class="hero"><div class="container"><div class="row align-items-center g-5">
+  <div class="col-lg-6">
+    <p class="text-warning fw-semibold mb-2">Connecting local dairy farmers, consumers and independent delivery partners</p>
+    <h1>Milk from the farm down the road, at your door.</h1>
+    <p class="lead my-4">DairyConnect is a local marketplace. Farmers list the milk they have today, you book it, and either collect it from the farm or let an independent delivery partner bring it to you.</p>
+    <div class="d-flex flex-wrap gap-2">
+      <a class="btn btn-butter btn-lg" th:href="@{/register/consumer}">I want fresh milk</a>
+      <a class="btn btn-outline-light btn-lg" th:href="@{/register/farmer}">I am a farmer</a>
+      <a class="btn btn-outline-light btn-lg" th:href="@{/register/delivery}">I can deliver</a>
+    </div>
+  </div>
+  <div class="col-lg-6"><div class="board" aria-label="Today's milk board">
+    <h2><i class="bi bi-pencil-fill"></i> Today's milk board</h2>
+    <div class="row-line" th:each="c : ${board}"><div><b th:text="${c.farmName}">Kumar Dairy Farm</b><br><small th:text="${c.village} + ', ' + ${c.city}">Village</small></div>
+      <div class="text-end"><span th:text="${c.milkType.label}">Cow milk</span> <b th:text="${@fmt.money(c.pricePerLitre)}">₹50</b>/L<br><small th:text="${@fmt.qty(c.slotRemaining)} + ' left'">15 L left</small></div></div>
+    <div class="row-line" th:if="${#lists.isEmpty(board)}"><div><b>No milk listed yet today</b><br><small>Farmers update this board every morning.</small></div></div>
+  </div></div>
+</div></div></section>
+
+<section class="section" id="how"><div class="container">
+  <h2 class="mb-1">How DairyConnect works</h2><p class="text-muted mb-4">Two ways to order. You choose.</p>
+  <div class="row g-4">
+    <div class="col-lg-6"><div class="role-card"><h4><i class="bi bi-shop"></i> Option A: Direct farm pickup</h4>
+      <ol class="list-unstyled mt-3 d-grid gap-3">
+        <li class="d-flex gap-3"><span class="step-no">1</span><span>Search farmers by village, area, city, district or pincode.</span></li>
+        <li class="d-flex gap-3"><span class="step-no">2</span><span>Pick milk type and litres. The price is shown before you book.</span></li>
+        <li class="d-flex gap-3"><span class="step-no">3</span><span>The farmer confirms. Only then you see the exact farm address.</span></li>
+        <li class="d-flex gap-3"><span class="step-no">4</span><span>Collect the milk and pay cash. No delivery charge.</span></li></ol></div></div>
+    <div class="col-lg-6"><div class="role-card"><h4><i class="bi bi-bicycle"></i> Option B: Home delivery</h4>
+      <ol class="list-unstyled mt-3 d-grid gap-3">
+        <li class="d-flex gap-3"><span class="step-no">1</span><span>Request milk and give your address and preferred time.</span></li>
+        <li class="d-flex gap-3"><span class="step-no">2</span><span>One delivery partner accepts and finds a farmer with enough milk.</span></li>
+        <li class="d-flex gap-3"><span class="step-no">3</span><span>The farmer confirms, the partner collects the milk.</span></li>
+        <li class="d-flex gap-3"><span class="step-no">4</span><span>You receive it at home and pay cash on delivery.</span></li></ol></div></div>
+  </div>
+</div></section>
+
+<section class="section pt-0" id="roles"><div class="container">
+  <h2 class="mb-4">Built for three kinds of neighbours</h2>
+  <div class="row g-4">
+    <div class="col-md-4"><div class="role-card"><i class="bi bi-bucket"></i><h4 class="mt-2">Farmers</h4><p>Publish today's milk, set your price, confirm bookings and see monthly earnings. You never have to deliver.</p><a th:href="@{/register/farmer}">Register as a farmer</a></div></div>
+    <div class="col-md-4"><div class="role-card"><i class="bi bi-cup-straw"></i><h4 class="mt-2">Consumers</h4><p>Compare cow and buffalo milk prices nearby, book exactly what you need, track the order and rate the farmer.</p><a th:href="@{/register/consumer}">Register as a consumer</a></div></div>
+    <div class="col-md-4"><div class="role-card"><i class="bi bi-truck"></i><h4 class="mt-2">Delivery partners</h4><p>Work independently. Accept requests near you, arrange milk with farmers and keep almost all of the delivery charge.</p><a th:href="@{/register/delivery}">Become a partner</a></div></div>
+  </div>
+</div></section>
+
+<section class="section pt-0"><div class="container"><div class="row g-4">
+  <div class="col-md-3"><h5><i class="bi bi-shield-check text-success"></i> Fair stock</h5><p class="small text-muted">Milk is reserved the moment you book, so nobody can book the same litres twice.</p></div>
+  <div class="col-md-3"><h5><i class="bi bi-lock text-success"></i> Private addresses</h5><p class="small text-muted">Exact farm addresses are shared only after a confirmed booking.</p></div>
+  <div class="col-md-3"><h5><i class="bi bi-cash-coin text-success"></i> Cash payments</h5><p class="small text-muted">Pay on pickup or delivery. No online payment details needed.</p></div>
+  <div class="col-md-3"><h5><i class="bi bi-star text-success"></i> Ratings</h5><p class="small text-muted">Only customers with completed orders can rate farmers and delivery partners.</p></div>
+</div></div></section>
+
+<section class="section pt-0" id="pricing"><div class="container">
+  <h2 class="mb-1">Pay less when you start, pay more only when you grow</h2>
+  <p class="text-muted mb-4">Small one-time registration fees. Charges are always shown before you confirm an order.</p>
+  <div class="row g-4">
+    <div class="col-md-4"><div class="role-card"><h5>One-time registration</h5>
+      <div class="d-flex justify-content-between"><span>Farmer</span><b th:text="${@fmt.money(feeFarmer)}">₹20</b></div>
+      <div class="d-flex justify-content-between"><span>Consumer</span><b th:text="${@fmt.money(feeConsumer)}">₹10</b></div>
+      <div class="d-flex justify-content-between"><span>Delivery partner</span><b th:text="${@fmt.money(feePartner)}">₹20</b></div></div></div>
+    <div class="col-md-4"><div class="role-card"><h5>Per delivery</h5><p class="mb-0">A small commission comes out of the delivery charge. Example: on a ₹20 delivery the partner keeps ₹19 and DairyConnect earns ₹1. Direct pickup has no commission.</p></div></div>
+    <div class="col-md-4"><div class="role-card"><h5>Monthly plans</h5><p class="mb-0">Basic is free. Growth (₹49) adds sales reports. Professional (₹99) adds performance reports and replaces per-order charges, so nobody pays twice.</p></div></div>
+  </div>
+</div></section>
+
+<section class="cta-band py-5"><div class="container d-flex flex-wrap justify-content-between align-items-center gap-3">
+  <h2 class="mb-0 fs-3">Ready to connect with your local dairy community?</h2>
+  <div class="d-flex gap-2 flex-wrap"><a class="btn btn-dark" th:href="@{/register/consumer}">Register</a><a class="btn btn-outline-dark" th:href="@{/login}">Log in</a></div>
+</div></section>
+</main>
+</body>
+</html>

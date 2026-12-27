@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{common/layout :: dashboard('Accounts', ${active}, ~{::main})}">
+<body>
+<main>
+<h1 class="page-title">Accounts</h1><p class="page-sub">Deactivated users are logged out immediately and cannot sign in.</p>
+<div class="mb-3 d-flex gap-2 flex-wrap"><a class="btn btn-sm" th:classappend="${filter == null} ? 'btn-primary' : 'btn-outline-primary'" th:href="@{/admin/users}">All</a>
+  <a class="btn btn-sm" th:each="r : ${roles}" th:classappend="${r == filter} ? 'btn-primary' : 'btn-outline-primary'" th:href="@{/admin/users(role=${r})}" th:text="${r.label}">Role</a></div>
+<div class="panel"><div class="table-wrap"><table class="table align-middle"><thead><tr><th>#</th><th>Name</th><th>Email</th><th>Phone</th><th>Role</th><th>Joined</th><th>Status</th><th></th></tr></thead><tbody>
+  <tr th:each="u : ${users}"><td th:text="${u.id}">1</td><td th:text="${u.fullName}">n</td><td th:text="${u.email}">e</td><td th:text="${u.phone}">p</td><td th:text="${u.role.label}">r</td><td th:text="${@fmt.date(u.createdAt.toLocalDate())}">d</td>
+    <td><span class="badge" th:classappend="${u.active} ? 'text-bg-success' : 'text-bg-secondary'" th:text="${u.active} ? 'Active' : 'Deactivated'">s</span></td>
+    <td><form th:if="${u.role.name() != 'ADMIN'}" th:action="@{/admin/users/{id}/toggle(id=${u.id})}" method="post" th:attr="data-confirm=${u.active} ? 'Deactivate this account?' : 'Activate this account?'">
+      <button class="btn btn-sm" th:classappend="${u.active} ? 'btn-outline-danger' : 'btn-outline-success'" th:text="${u.active} ? 'Deactivate' : 'Activate'">Toggle</button></form></td></tr>
+</tbody></table></div></div>
+</main>
+</body>
+</html>

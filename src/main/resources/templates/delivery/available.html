@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{common/layout :: dashboard('Available requests', ${active}, ~{::main})}">
+<body>
+<main>
+<h1 class="page-title">Available delivery requests</h1>
+<p class="page-sub">The first partner to accept gets the order. Full address and phone are shown after you accept.</p>
+<div class="note mb-3">Each delivery pays <b th:text="${@fmt.money(deliveryCharge)}">₹20</b>. Platform commission: <b th:text="${@fmt.money(commission)}">₹1</b>. You earn <b th:text="${@fmt.money(youEarn)}">₹19</b>.</div>
+<div class="alert alert-warning" th:unless="${profile.available}">You are marked Unavailable. Set your status to Available on the dashboard to accept orders.</div>
+<div class="row g-3">
+  <div class="col-md-6" th:each="o : ${requests}"><div class="farm-card">
+    <div class="d-flex justify-content-between"><b class="fs-5" th:text="'Request #' + ${o.id}">#1</b><span class="badge text-bg-warning">New</span></div>
+    <div class="my-2"><span class="price fs-4" th:text="${@fmt.qty(o.quantity)}">2 L</span> <span th:text="${o.milkType.label}">Cow</span></div>
+    <div class="loc"><i class="bi bi-geo-alt"></i> Pincode <b th:text="${o.deliveryPincode}">600040</b></div>
+    <div class="loc"><i class="bi bi-calendar"></i> <span th:text="${@fmt.date(o.serviceDate)} + ', ' + ${o.slot.label} + ' milk'">date</span></div>
+    <div class="loc mb-3"><i class="bi bi-clock"></i> Deliver <span th:text="${o.preferredTime}">time</span></div>
+    <div class="d-flex gap-2 mt-auto">
+      <form th:action="@{/delivery/orders/{id}/accept(id=${o.id})}" method="post"><button class="btn btn-primary" th:disabled="${!profile.available}">Accept order</button></form>
+      <form th:action="@{/delivery/orders/{id}/decline(id=${o.id})}" method="post"><button class="btn btn-outline-secondary">Not for me</button></form></div>
+  </div></div>
+  <div class="col-12"><div class="panel empty" th:if="${#lists.isEmpty(requests)}"><i class="bi bi-inbox"></i>No open requests right now. You will get a notification when a customer asks for delivery.</div></div>
+</div>
+</main>
+</body>
+</html>

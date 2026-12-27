@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{common/layout :: dashboard('Milk and availability', ${active}, ~{::main})}">
+<body>
+<main>
+<h1 class="page-title">Milk &amp; availability</h1>
+<p class="page-sub">Set your price per litre, then tell consumers how much milk you have for each day. Stock is reserved when someone books.</p>
+<div class="row g-3 mb-4">
+  <div class="col-lg-5">
+    <div class="panel h-100">
+      <h5>Price per litre</h5>
+      <form th:action="@{/farmer/products}" method="post" class="row g-2">
+        <div class="col-6"><label class="form-label" for="milkType">Milk type</label>
+          <select class="form-select" id="milkType" name="milkType"><option th:each="t : ${milkTypes}" th:value="${t}" th:text="${t.label}">Cow</option></select></div>
+        <div class="col-6"><label class="form-label" for="pricePerLitre">Price (₹/litre)</label>
+          <input class="form-control" id="pricePerLitre" name="pricePerLitre" type="number" step="0.5" min="1" max="500" required></div>
+        <div class="col-12 form-check ms-2"><input class="form-check-input" type="checkbox" id="activeBox" name="active" value="true" checked>
+          <label class="form-check-label" for="activeBox">Show this milk to consumers</label></div>
+        <div class="col-12"><button class="btn btn-primary" type="submit">Save price</button></div>
+      </form>
+      <hr>
+      <div th:each="p : ${products}" class="d-flex justify-content-between py-1">
+        <span th:text="${p.milkType.label}">Cow milk</span>
+        <span><span class="price" th:text="${@fmt.money(p.pricePerLitre)}">₹50</span> / L
+          <span class="badge ms-1" th:classappend="${p.active} ? 'text-bg-success' : 'text-bg-secondary'" th:text="${p.active} ? 'Listed' : 'Hidden'">Listed</span></span>
+      </div>
+      <div class="text-muted small" th:if="${#lists.isEmpty(products)}">No price set yet.</div>
+    </div>
+  </div>
+  <div class="col-lg-7">
+    <div class="panel h-100">
+      <h5>Daily milk available</h5>
+      <form th:action="@{/farmer/availability}" method="post" class="row g-2">
+        <div class="col-md-6"><label class="form-label" for="t2">Milk type</label>
+          <select class="form-select" id="t2" name="milkType"><option th:each="t : ${milkTypes}" th:value="${t}" th:text="${t.label}">Cow</option></select></div>
+        <div class="col-md-6"><label class="form-label" for="date">Date</label>
+          <input class="form-control" type="date" id="date" name="date" th:value="${today}" th:min="${today}" th:max="${maxDate}" required></div>
+        <div class="col-6"><label class="form-label" for="morning">Morning litres</label>
+          <input class="form-control" type="number" step="0.5" min="0" max="1000" id="morning" name="morning" value="0" required></div>
+        <div class="col-6"><label class="form-label" for="evening">Evening litres</label>
+          <input class="form-control" type="number" step="0.5" min="0" max="1000" id="evening" name="evening" value="0" required></div>
+        <div class="col-12"><button class="btn btn-primary" type="submit">Update availability</button></div>
+      </form>
+      <div class="note mt-3">Example: 8 L morning + 7 L evening = 15 L for the day. You can raise or lower a slot, but not below what is already reserved.</div>
+    </div>
+  </div>
+</div>
+<div class="panel">
+  <h5>Upcoming stock</h5>
+  <div class="table-wrap"><table class="table align-middle">
+    <thead><tr><th>Date</th><th>Milk</th><th>Slot</th><th>Total</th><th>Reserved</th><th>Remaining</th></tr></thead>
+    <tbody>
+      <tr th:each="a : ${rows}"><td th:text="${@fmt.date(a.availableDate)}">d</td><td th:text="${a.product.milkType.label}">m</td><td th:text="${a.slot.label}">s</td>
+        <td th:text="${@fmt.qty(a.totalQuantity)}">t</td><td th:text="${@fmt.qty(a.reservedQuantity)}">r</td><td class="fw-semibold" th:text="${@fmt.qty(a.remaining)}">x</td></tr>
+      <tr th:if="${#lists.isEmpty(rows)}"><td colspan="6" class="empty"><i class="bi bi-bucket"></i>No stock listed yet.</td></tr>
+    </tbody></table></div>
+</div>
+</main>
+</body>
+</html>

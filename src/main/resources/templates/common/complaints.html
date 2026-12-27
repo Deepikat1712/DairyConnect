@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{common/layout :: dashboard('Help and complaints', ${active}, ~{::main})}">
+<body>
+<main>
+<h1 class="page-title">Help &amp; complaints</h1>
+<p class="page-sub">Tell us about a problem with an order, farmer, delivery partner or payment. Admin reviews every complaint.</p>
+<div class="row g-3">
+  <div class="col-lg-5"><form th:action="@{/complaints}" method="post" class="panel">
+    <h5>New complaint</h5>
+    <div class="mb-3"><label class="form-label" for="subject">Subject</label><input class="form-control" id="subject" name="subject" maxlength="150" required></div>
+    <div class="mb-3"><label class="form-label" for="description">What happened?</label><textarea class="form-control" id="description" name="description" rows="5" minlength="10" maxlength="2000" required></textarea></div>
+    <button class="btn btn-primary">Submit complaint</button></form></div>
+  <div class="col-lg-7"><div class="panel"><h5>My complaints</h5>
+    <div th:each="c : ${items}" class="border-bottom py-2">
+      <div class="d-flex justify-content-between"><b th:text="${c.subject}">Subject</b>
+        <span class="badge" th:classappend="${c.status.name() == 'OPEN'} ? 'text-bg-warning' : 'text-bg-success'" th:text="${c.status}">OPEN</span></div>
+      <div class="small text-muted" th:text="${@fmt.dateTime(c.createdAt)}">d</div>
+      <div th:text="${c.description}">desc</div>
+      <div class="note mt-2" th:if="${c.adminResponse != null}"><b>Admin:</b> <span th:text="${c.adminResponse}">reply</span></div></div>
+    <div class="empty" th:if="${#lists.isEmpty(items)}">No complaints submitted.</div></div></div>
+</div>
+</main>
+</body>
+</html>

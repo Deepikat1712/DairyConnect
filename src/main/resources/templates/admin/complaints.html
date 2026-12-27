@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{common/layout :: dashboard('Complaints', ${active}, ~{::main})}">
+<body>
+<main>
+<h1 class="page-title">Complaints</h1><p class="page-sub">Respond to resolve. The user is notified.</p>
+<div class="row g-3"><div class="col-12" th:each="c : ${complaints}"><div class="panel">
+  <div class="d-flex justify-content-between flex-wrap gap-2"><div><b th:text="${c.subject}">Subject</b><div class="small text-muted" th:text="${c.user.fullName} + ' (' + ${c.user.role.label} + ') - ' + ${@fmt.dateTime(c.createdAt)}">who</div></div>
+    <span class="badge align-self-start" th:classappend="${c.status.name() == 'OPEN'} ? 'text-bg-warning' : 'text-bg-success'" th:text="${c.status}">OPEN</span></div>
+  <p class="mt-2" th:text="${c.description}">desc</p>
+  <div class="note" th:if="${c.adminResponse != null}"><b>Response:</b> <span th:text="${c.adminResponse}">r</span></div>
+  <form th:if="${c.status.name() == 'OPEN'}" th:action="@{/admin/complaints/{id}/resolve(id=${c.id})}" method="post" class="d-flex gap-2 mt-2">
+    <input class="form-control" name="response" maxlength="1000" placeholder="Write a response" required><button class="btn btn-primary text-nowrap">Resolve</button></form>
+</div></div>
+<div class="col-12"><div class="panel empty" th:if="${#lists.isEmpty(complaints)}"><i class="bi bi-flag"></i>No complaints.</div></div></div>
+</main>
+</body>
+</html>

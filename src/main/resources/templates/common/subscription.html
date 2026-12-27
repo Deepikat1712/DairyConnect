@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{common/layout :: dashboard('Plans', ${active}, ~{::main})}">
+<body>
+<main>
+<h1 class="page-title">Plans &amp; charges</h1>
+<p class="page-sub">Pay less when you start, pay more only when you grow. Subscriptions here are simulated for the demo (no real payment).</p>
+<div class="note mb-3">Current plan: <b th:text="${current.name}">Basic</b>
+  <span th:if="${subscription != null}">&middot; active until <b th:text="${@fmt.date(subscription.endDate)}">date</b></span>
+  <span th:if="${current.replacesCommission}">&middot; your plan <b>replaces</b> per-order commission, so you are not charged twice.</span></div>
+<div class="row g-3 mb-4">
+  <div class="col-md-4" th:each="p : ${plans}"><div class="role-card d-flex flex-column" th:style="${p.id == current.id} ? 'border:2px solid var(--pasture)'">
+    <h4 th:text="${p.name}">Plan</h4>
+    <div class="price fs-3" th:text="${p.monthlyPrice.signum() == 0} ? 'Free' : (${@fmt.money(p.monthlyPrice)} + ' / month')">₹49</div>
+    <ul class="small my-3 ps-3"><li th:each="line : ${p.benefitLines}" th:text="${line}">benefit</li></ul>
+    <form class="mt-auto" th:action="@{/subscription/subscribe}" method="post">
+      <input type="hidden" name="planId" th:value="${p.id}">
+      <button class="btn w-100" th:classappend="${p.id == current.id} ? 'btn-outline-secondary' : 'btn-primary'" th:disabled="${p.id == current.id}" th:text="${p.id == current.id} ? 'Current plan' : (${p.monthlyPrice.signum() == 0} ? 'Switch to this plan' : 'Subscribe (simulated payment)')">Subscribe</button>
+    </form></div></div>
+</div>
+<div class="row g-3">
+  <div class="col-lg-6"><div class="panel"><h5>Charges collected from you</h5>
+    <div class="table-wrap"><table class="table"><thead><tr><th>Date</th><th>Order</th><th>Type</th><th>Base</th><th>Rate</th><th>Charge</th></tr></thead><tbody>
+      <tr th:each="c : ${charges}"><td th:text="${@fmt.date(c.createdAt.toLocalDate())}">d</td><td th:text="'#' + ${c.booking.id}">#1</td><td th:text="${c.type.label}">t</td><td th:text="${@fmt.money(c.baseAmount)}">b</td><td th:text="${c.percent} + '%'">3%</td><td th:text="${@fmt.money(c.amount)}">a</td></tr>
+      <tr th:if="${#lists.isEmpty(charges)}"><td colspan="6" class="empty">No charges yet.</td></tr></tbody></table></div></div></div>
+  <div class="col-lg-6"><div class="panel"><h5>Subscription history</h5>
+    <div class="table-wrap"><table class="table"><thead><tr><th>Plan</th><th>From</th><th>To</th><th>Status</th></tr></thead><tbody>
+      <tr th:each="s : ${history}"><td th:text="${s.plan.name}">p</td><td th:text="${@fmt.date(s.startDate)}">a</td><td th:text="${@fmt.date(s.endDate)}">b</td><td th:text="${s.active} ? 'Active' : 'Ended'">s</td></tr>
+      <tr th:if="${#lists.isEmpty(history)}"><td colspan="4" class="empty">No paid subscriptions yet.</td></tr></tbody></table></div></div></div>
+</div>
+</main>
+</body>
+</html>

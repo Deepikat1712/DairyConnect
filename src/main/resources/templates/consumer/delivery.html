@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{common/layout :: dashboard('Home delivery', ${active}, ~{::main})}">
+<body>
+<main>
+<h1 class="page-title">Request home delivery</h1>
+<p class="page-sub">Tell us what you need. An independent delivery partner accepts your request, finds a farmer with enough milk, collects it and brings it to you.</p>
+<div class="row g-3">
+  <div class="col-lg-7"><form class="panel" th:action="@{/consumer/delivery}" method="post">
+    <div class="row g-3">
+      <div class="col-md-6"><label class="form-label" for="milkType">Milk type</label><select class="form-select" id="milkType" name="milkType"><option th:each="t : ${milkTypes}" th:value="${t}" th:text="${t.label}">Cow</option></select></div>
+      <div class="col-md-6"><label class="form-label" for="quantity">Quantity (litres)</label><input class="form-control" type="number" id="quantity" name="quantity" min="0.5" max="50" step="0.5" value="1" required></div>
+      <div class="col-md-6"><label class="form-label" for="date">Delivery date</label><input class="form-control" type="date" id="date" name="date" th:value="${today}" th:min="${today}" th:max="${maxDate}" required></div>
+      <div class="col-md-6"><label class="form-label" for="slot">Milk from which milking?</label><select class="form-select" id="slot" name="slot"><option th:each="s : ${slots}" th:value="${s}" th:text="${s.label}">Morning</option></select></div>
+      <div class="col-12"><label class="form-label" for="address">Delivery address</label><textarea class="form-control" id="address" name="address" rows="2" minlength="10" maxlength="300" required th:text="${profile.addressLine}"></textarea></div>
+      <div class="col-md-6"><label class="form-label" for="pincode">Pincode</label><input class="form-control" id="pincode" name="pincode" pattern="[1-9][0-9]{5}" th:value="${profile.pincode}" required></div>
+      <div class="col-md-6"><label class="form-label" for="preferredTime">Preferred delivery time</label><select class="form-select" id="preferredTime" name="preferredTime" required>
+        <option>6:00 AM - 8:00 AM</option><option>8:00 AM - 10:00 AM</option><option>12:00 PM - 2:00 PM</option><option>5:00 PM - 7:00 PM</option><option>7:00 PM - 9:00 PM</option></select></div>
+      <div class="col-12"><button class="btn btn-primary" type="submit">Send delivery request</button></div>
+    </div></form></div>
+  <div class="col-lg-5"><div class="panel">
+    <h5>What you will pay (cash on delivery)</h5>
+    <div class="d-flex justify-content-between py-1"><span>Milk price (fixed when a farmer confirms)</span></div>
+    <div class="small text-muted mb-2">Cow milk: <span th:text="${cowRange}">range</span><br>Buffalo milk: <span th:text="${buffaloRange}">range</span></div>
+    <div class="d-flex justify-content-between py-1"><span>Delivery charge</span><b th:text="${@fmt.money(deliveryCharge)}">₹20</b></div>
+    <div class="small text-muted ps-3">Delivery partner earns <span th:text="${@fmt.money(partnerShare)}">₹19</span>, DairyConnect commission <span th:text="${@fmt.money(platformShare)}">₹1</span>. The commission comes out of the delivery charge. You pay nothing extra.</div>
+    <hr><div class="note">You can cancel any time before the milk is collected. You will see the final total as soon as a farmer confirms.</div>
+  </div></div>
+</div>
+</main>
+</body>
+</html>

@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{common/layout :: dashboard('Payments and reviews', ${active}, ~{::main})}">
+<body>
+<main>
+<h1 class="page-title">Payments &amp; reviews</h1>
+<p class="page-sub">All payments are cash. Order payments turn to Paid when the order is completed.</p>
+<div class="panel mb-4"><h5>Payment history</h5><div class="table-wrap"><table class="table">
+  <thead><tr><th>Date</th><th>Description</th><th>Type</th><th>Method</th><th>Amount</th><th>Status</th></tr></thead><tbody>
+  <tr th:each="p : ${payments}"><td th:text="${@fmt.dateTime(p.createdAt)}">d</td><td th:text="${p.description}">desc</td><td th:text="${p.type}">t</td><td th:text="${p.method.label}">m</td><td th:text="${@fmt.money(p.amount)}">a</td>
+    <td><span class="badge" th:classappend="${p.status.name() == 'PAID'} ? 'text-bg-success' : (${p.status.name() == 'PENDING'} ? 'text-bg-warning' : 'text-bg-secondary')" th:text="${p.status}">S</span></td></tr>
+  <tr th:if="${#lists.isEmpty(payments)}"><td colspan="6" class="empty">No payments yet.</td></tr></tbody></table></div></div>
+<div class="panel"><h5>My review history</h5>
+  <div th:each="r : ${myReviews}" class="border-bottom py-2"><b th:text="${r.rating} + ' / 5'">5</b> for <span th:text="${r.reviewee.fullName}">Name</span> <small class="text-muted" th:text="'(order #' + ${r.booking.id} + ', ' + ${r.target} + ')'">x</small><div th:text="${r.reviewText}">text</div></div>
+  <div class="empty" th:if="${#lists.isEmpty(myReviews)}">You have not reviewed anyone yet.</div></div>
+</main>
+</body>
+</html>

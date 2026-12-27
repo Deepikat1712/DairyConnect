@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{common/layout :: dashboard('Subscription plans', ${active}, ~{::main})}">
+<body>
+<main>
+<h1 class="page-title">Subscription plans</h1><p class="page-sub">Report level: 0 basic, 1 monthly sales summary, 2 advanced performance summary. A plan that "replaces commission" waives per-order charges so users are never charged twice.</p>
+<div class="row g-3 mb-4"><div class="col-lg-6" th:each="p : ${plans}"><form class="panel" th:action="@{/admin/plans}" method="post">
+  <input type="hidden" name="id" th:value="${p.id}">
+  <div class="row g-2">
+    <div class="col-7"><label class="form-label">Name</label><input class="form-control" name="name" th:value="${p.name}" maxlength="60" required></div>
+    <div class="col-5"><label class="form-label">₹ per month</label><input class="form-control" type="number" step="0.01" min="0" name="monthlyPrice" th:value="${p.monthlyPrice}" required></div>
+    <div class="col-12"><label class="form-label">Benefits (one per line)</label><textarea class="form-control" name="benefits" rows="3" maxlength="800" th:text="${p.benefits}"></textarea></div>
+    <div class="col-4"><label class="form-label">Report level</label><select class="form-select" name="reportLevel"><option th:each="l : ${#numbers.sequence(0,2)}" th:value="${l}" th:text="${l}" th:selected="${l == p.reportLevel}">0</option></select></div>
+    <div class="col-8 d-flex flex-column justify-content-end">
+      <div class="form-check"><input class="form-check-input" type="checkbox" name="replacesCommission" value="true" th:id="'rc' + ${p.id}" th:checked="${p.replacesCommission}"><label class="form-check-label" th:for="'rc' + ${p.id}">Replaces per-order commission</label></div>
+      <div class="form-check"><input class="form-check-input" type="checkbox" name="active" value="true" th:id="'ac' + ${p.id}" th:checked="${p.active}"><label class="form-check-label" th:for="'ac' + ${p.id}">Available to users</label></div></div>
+    <div class="col-12"><button class="btn btn-primary btn-sm">Save plan</button></div>
+  </div></form></div></div>
+<form class="panel" th:action="@{/admin/plans}" method="post" style="max-width:640px"><h5>Create a new plan</h5>
+  <div class="row g-2">
+    <div class="col-7"><label class="form-label" for="nname">Name</label><input class="form-control" id="nname" name="name" maxlength="60" required></div>
+    <div class="col-5"><label class="form-label" for="nprice">₹ per month</label><input class="form-control" id="nprice" type="number" step="0.01" min="0" name="monthlyPrice" value="0" required></div>
+    <div class="col-12"><label class="form-label" for="nben">Benefits (one per line)</label><textarea class="form-control" id="nben" name="benefits" rows="3" maxlength="800"></textarea></div>
+    <div class="col-4"><label class="form-label" for="nlevel">Report level</label><select class="form-select" id="nlevel" name="reportLevel"><option>0</option><option>1</option><option>2</option></select></div>
+    <div class="col-8 d-flex flex-column justify-content-end"><div class="form-check"><input class="form-check-input" type="checkbox" id="nrc" name="replacesCommission" value="true"><label class="form-check-label" for="nrc">Replaces per-order commission</label></div>
+      <div class="form-check"><input class="form-check-input" type="checkbox" id="nac" name="active" value="true" checked><label class="form-check-label" for="nac">Available to users</label></div></div>
+    <div class="col-12"><button class="btn btn-primary btn-sm">Create plan</button></div></div></form>
+</main>
+</body>
+</html>

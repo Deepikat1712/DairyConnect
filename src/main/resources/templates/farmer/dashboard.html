@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{common/layout :: dashboard('Farmer dashboard', ${active}, ~{::main})}">
+<body>
+<main>
+<h1 class="page-title">Hello, <span th:text="${currentUser.fullName}">Farmer</span></h1>
+<p class="page-sub"><span th:text="${farmer.farmName}">Farm</span> &middot; <span th:text="${farmer.publicLocation}">Location</span></p>
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3"><div class="stat accent"><div class="label">Milk left today</div><div class="value" th:text="${@fmt.qty(todayLeft)}">0 L</div></div></div>
+  <div class="col-6 col-lg-3"><div class="stat"><div class="label">Bookings to confirm</div><div class="value" th:text="${pendingBookings}">0</div><a th:href="@{/farmer/bookings}" class="small">Review</a></div></div>
+  <div class="col-6 col-lg-3"><div class="stat"><div class="label">Collection requests</div><div class="value" th:text="${pendingRequests}">0</div><a th:href="@{/farmer/requests}" class="small">Review</a></div></div>
+  <div class="col-6 col-lg-3"><div class="stat"><div class="label">Completed sales</div><div class="value" th:text="${completed}">0</div></div></div>
+  <div class="col-6 col-lg-3"><div class="stat"><div class="label">This month (after charges)</div><div class="value" th:text="${@fmt.money(report.thisMonthNet)}">0</div></div></div>
+  <div class="col-6 col-lg-3"><div class="stat"><div class="label">All-time earnings</div><div class="value" th:text="${@fmt.money(report.totalNet)}">0</div></div></div>
+  <div class="col-6 col-lg-3"><div class="stat"><div class="label">Your rating</div><div class="value fs-5" th:text="${@fmt.rating(report.averageRating, report.ratingCount)}">-</div></div></div>
+  <div class="col-6 col-lg-3"><div class="stat"><div class="label">Plan</div><div class="value fs-5" th:text="${plan.name}">Basic</div><a th:href="@{/subscription}" class="small">Change plan</a></div></div>
+</div>
+<div class="panel">
+  <div class="d-flex justify-content-between align-items-center"><h5 class="mb-0">Recent bookings</h5><a th:href="@{/farmer/bookings}" class="small">All bookings</a></div>
+  <div class="table-wrap mt-2"><table class="table align-middle">
+    <thead><tr><th>#</th><th>Date</th><th>Type</th><th>Litres</th><th>Mode</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr th:each="b : ${recent}"><td th:text="${b.id}">1</td><td th:text="${@fmt.date(b.serviceDate)} + ' ' + ${b.slot.label}">d</td><td th:text="${b.milkType.label}">t</td><td th:text="${@fmt.qty(b.quantity)}">q</td><td th:text="${b.fulfillment.label}">m</td>
+        <td><span class="badge" th:classappend="${b.status.badgeClass}" th:text="${b.statusLabel}">Status</span></td></tr>
+      <tr th:if="${#lists.isEmpty(recent)}"><td colspan="6" class="empty"><i class="bi bi-inbox"></i>No bookings yet. Add today's milk under Milk &amp; availability so consumers can find you.</td></tr>
+    </tbody></table></div>
+</div>
+</main>
+</body>
+</html>

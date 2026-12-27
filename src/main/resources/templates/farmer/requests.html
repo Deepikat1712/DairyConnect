@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{common/layout :: dashboard('Collection requests', ${active}, ~{::main})}">
+<body>
+<main>
+<h1 class="page-title">Collection requests</h1>
+<p class="page-sub">Delivery partners who accepted a customer order ask you to confirm milk. When you confirm, the litres are reserved for them.</p>
+<div class="panel"><div class="table-wrap"><table class="table align-middle">
+  <thead><tr><th>Order</th><th>Delivery partner</th><th>Milk</th><th>Collect on</th><th>Value</th><th>Status</th><th>Action</th></tr></thead>
+  <tbody>
+  <tr th:each="r : ${requests}">
+    <td th:text="'#' + ${r.booking.id}">#1</td>
+    <td><span th:text="${r.partner.fullName}">Partner</span><div class="small text-muted" th:if="${r.status.name() == 'CONFIRMED'}" th:text="${r.partner.phone}">phone</div></td>
+    <td><span th:text="${@fmt.qty(r.quantity)}">q</span> <small class="text-muted" th:text="${r.product.milkType.label}">Cow</small></td>
+    <td><span th:text="${@fmt.date(r.booking.serviceDate)}">d</span><br><small class="text-muted" th:text="${r.booking.slot.label}">Morning</small></td>
+    <td th:text="${@fmt.money(r.product.pricePerLitre.multiply(r.quantity))}">₹</td>
+    <td><span class="badge" th:classappend="${r.status.name() == 'CONFIRMED'} ? 'text-bg-success' : (${r.status.name() == 'REQUESTED'} ? 'text-bg-warning' : 'text-bg-secondary')" th:text="${r.status}">S</span></td>
+    <td><th:block th:if="${r.status.name() == 'REQUESTED'}">
+      <form th:action="@{/farmer/requests/{id}/accept(id=${r.id})}" method="post" class="d-inline"><button class="btn btn-sm btn-primary">Confirm milk</button></form>
+      <form th:action="@{/farmer/requests/{id}/reject(id=${r.id})}" method="post" class="d-inline" data-confirm="Reject this request?"><button class="btn btn-sm btn-outline-danger">Reject</button></form></th:block></td>
+  </tr>
+  <tr th:if="${#lists.isEmpty(requests)}"><td colspan="7" class="empty"><i class="bi bi-truck"></i>No collection requests yet.</td></tr>
+  </tbody></table></div></div>
+</main>
+</body>
+</html>

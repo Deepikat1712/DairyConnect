@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{common/layout :: dashboard('Consumer dashboard', ${active}, ~{::main})}">
+<body>
+<main>
+<h1 class="page-title">Hello, <span th:text="${currentUser.fullName}">Consumer</span></h1>
+<p class="page-sub">Fresh milk from farmers near you, picked up or delivered.</p>
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3"><div class="stat accent"><div class="label">Active orders</div><div class="value" th:text="${activeOrders}">0</div></div></div>
+  <div class="col-6 col-lg-3"><div class="stat"><div class="label">Completed orders</div><div class="value" th:text="${completedOrders}">0</div></div></div>
+  <div class="col-6 col-lg-3"><div class="stat"><div class="label">Total spent</div><div class="value" th:text="${@fmt.money(spent)}">₹0</div></div></div>
+  <div class="col-6 col-lg-3 d-flex gap-2 align-items-stretch"><a class="btn btn-primary flex-fill d-flex align-items-center justify-content-center" th:href="@{/consumer/search}">Find farmers</a><a class="btn btn-outline-primary flex-fill d-flex align-items-center justify-content-center" th:href="@{/consumer/delivery}">Home delivery</a></div>
+</div>
+<div class="panel mb-4"><h5>Farmers near your pincode with milk today</h5>
+  <div class="row g-3"><div class="col-md-4" th:each="c : ${nearby}"><div class="farm-card">
+    <b th:text="${c.farmName}">Farm</b><div class="loc" th:text="${c.village} + ', ' + ${c.city}">loc</div>
+    <div class="my-2"><span th:text="${c.milkType.label}">Cow milk</span> &middot; <span class="price" th:text="${@fmt.money(c.pricePerLitre)}">₹50</span>/L</div>
+    <span class="litres" th:text="${@fmt.qty(c.slotRemaining)} + ' left today'">15 L</span>
+    <a class="btn btn-sm btn-primary mt-3" th:href="@{/consumer/farmers/{id}(id=${c.productId})}">View &amp; book</a></div></div>
+    <div class="col-12 empty" th:if="${#lists.isEmpty(nearby)}">No farmers with milk today near your pincode. Try <a th:href="@{/consumer/search}">searching other areas</a> or request home delivery.</div></div></div>
+<div class="panel"><h5>Recent orders</h5><div class="table-wrap"><table class="table align-middle">
+  <thead><tr><th>#</th><th>For</th><th>Milk</th><th>Mode</th><th>Total</th><th>Status</th><th></th></tr></thead><tbody>
+  <tr th:each="o : ${recent}"><td th:text="${o.id}">1</td><td th:text="${@fmt.date(o.serviceDate)}">d</td><td th:text="${@fmt.qty(o.quantity)} + ' ' + ${o.milkType.label}">m</td><td th:text="${o.fulfillment.label}">m</td><td th:text="${@fmt.money(o.totalAmount)}">t</td>
+    <td><span class="badge" th:classappend="${o.status.badgeClass}" th:text="${o.statusLabel}">Status</span></td><td><a class="btn btn-sm btn-outline-primary" th:href="@{/consumer/orders/{id}(id=${o.id})}">Track</a></td></tr>
+  <tr th:if="${#lists.isEmpty(recent)}"><td colspan="7" class="empty"><i class="bi bi-bag"></i>No orders yet.</td></tr></tbody></table></div></div>
+</main>
+</body>
+</html>

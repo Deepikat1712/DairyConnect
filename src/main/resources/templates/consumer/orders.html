@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{common/layout :: dashboard('My orders', ${active}, ~{::main})}">
+<body>
+<main>
+<h1 class="page-title">My orders</h1>
+<p class="page-sub">Track bookings and delivery requests.</p>
+<div class="panel"><div class="table-wrap"><table class="table align-middle">
+  <thead><tr><th>#</th><th>For</th><th>Milk</th><th>Mode</th><th>Total</th><th>Payment</th><th>Status</th><th></th></tr></thead><tbody>
+  <tr th:each="o : ${orders}"><td th:text="${o.id}">1</td>
+    <td><span th:text="${@fmt.date(o.serviceDate)}">d</span><br><small class="text-muted" th:text="${o.slot.label}">Morning</small></td>
+    <td><span th:text="${@fmt.qty(o.quantity)}">q</span><br><small class="text-muted" th:text="${o.milkType.label}">t</small></td>
+    <td th:text="${o.fulfillment.label}">m</td>
+    <td class="price" th:text="${@fmt.money(o.totalAmount)}">t</td><td th:text="${o.paymentMethod.label}">p</td>
+    <td><span class="badge" th:classappend="${o.status.badgeClass}" th:text="${o.statusLabel}">Status</span></td>
+    <td class="text-nowrap"><a class="btn btn-sm btn-outline-primary" th:href="@{/consumer/orders/{id}(id=${o.id})}">Track</a>
+      <form class="d-inline" th:if="${o.cancellable}" th:action="@{/consumer/orders/{id}/cancel(id=${o.id})}" method="post" data-confirm="Cancel this order?"><button class="btn btn-sm btn-outline-danger">Cancel</button></form></td></tr>
+  <tr th:if="${#lists.isEmpty(orders)}"><td colspan="8" class="empty"><i class="bi bi-bag"></i>You have not placed any orders.</td></tr></tbody></table></div></div>
+</main>
+</body>
+</html>

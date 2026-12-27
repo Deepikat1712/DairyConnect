@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{common/layout :: dashboard('Delivery dashboard', ${active}, ~{::main})}">
+<body>
+<main>
+<div class="d-flex justify-content-between flex-wrap gap-2 align-items-start">
+  <div><h1 class="page-title">Hello, <span th:text="${currentUser.fullName}">Partner</span></h1><p class="page-sub" th:text="${profile.serviceArea} + ', ' + ${profile.city}">Area</p></div>
+  <form th:action="@{/delivery/availability}" method="post" class="d-flex align-items-center gap-2">
+    <span class="badge" th:classappend="${profile.available} ? 'text-bg-success' : 'text-bg-secondary'" th:text="${profile.available} ? 'Available' : 'Unavailable'">Available</span>
+    <button class="btn btn-outline-primary btn-sm" th:text="${profile.available} ? 'Go unavailable' : 'Go available'">Toggle</button></form>
+</div>
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3"><div class="stat accent"><div class="label">Open requests</div><div class="value" th:text="${openRequests}">0</div><a class="small text-white" th:href="@{/delivery/available}">View requests</a></div></div>
+  <div class="col-6 col-lg-3"><div class="stat"><div class="label">In progress</div><div class="value" th:text="${inProgress}">0</div><a class="small" th:href="@{/delivery/orders}">Open</a></div></div>
+  <div class="col-6 col-lg-3"><div class="stat"><div class="label">Completed deliveries</div><div class="value" th:text="${completed}">0</div></div></div>
+  <div class="col-6 col-lg-3"><div class="stat"><div class="label">This month</div><div class="value" th:text="${@fmt.money(report.thisMonthNet)}">₹0</div></div></div>
+  <div class="col-6 col-lg-3"><div class="stat"><div class="label">All-time earnings</div><div class="value" th:text="${@fmt.money(report.totalNet)}">₹0</div></div></div>
+  <div class="col-6 col-lg-3"><div class="stat"><div class="label">Commission paid</div><div class="value" th:text="${@fmt.money(report.totalCharges)}">₹0</div></div></div>
+  <div class="col-6 col-lg-3"><div class="stat"><div class="label">Rating</div><div class="value fs-5" th:text="${@fmt.rating(rating, ratingCount)}">-</div></div></div>
+  <div class="col-6 col-lg-3"><div class="stat"><div class="label">Plan</div><div class="value fs-5" th:text="${plan.name}">Basic</div><a class="small" th:href="@{/subscription}">Change plan</a></div></div>
+</div>
+<div class="note"><b>How it works:</b> accept a customer request, choose a farmer who has enough milk, send a collection request, collect the milk after the farmer confirms, then deliver it.</div>
+</main>
+</body>
+</html>

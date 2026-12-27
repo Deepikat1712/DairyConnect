@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" th:fragment="site(title, content)" lang="en">
+<head th:replace="~{common/head :: head(${title})}"></head>
+<body>
+  <nav class="navbar navbar-expand-lg site-nav sticky-top">
+    <div class="container">
+      <a class="brand" th:href="@{/}"><i class="bi bi-droplet-half text-warning"></i> DairyConnect</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#siteMenu" aria-label="Toggle menu"><span class="navbar-toggler-icon"></span></button>
+      <div class="collapse navbar-collapse" id="siteMenu">
+        <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
+          <li class="nav-item"><a class="nav-link" th:href="@{/#how}">How it works</a></li>
+          <li class="nav-item"><a class="nav-link" th:href="@{/#roles}">Who it is for</a></li>
+          <li class="nav-item"><a class="nav-link" th:href="@{/#pricing}">Pricing</a></li>
+          <li class="nav-item" sec:authorize="isAuthenticated()"><a class="btn btn-primary btn-sm" th:href="@{/dashboard}">Go to dashboard</a></li>
+          <li class="nav-item" sec:authorize="!isAuthenticated()"><a class="nav-link" th:href="@{/login}">Log in</a></li>
+          <li class="nav-item dropdown" sec:authorize="!isAuthenticated()">
+            <a class="btn btn-primary btn-sm dropdown-toggle" href="#" data-bs-toggle="dropdown" role="button">Register</a>
+            <ul class="dropdown-menu dropdown-menu-end">
+              <li><a class="dropdown-item" th:href="@{/register/farmer}">As a farmer</a></li>
+              <li><a class="dropdown-item" th:href="@{/register/consumer}">As a consumer</a></li>
+              <li><a class="dropdown-item" th:href="@{/register/delivery}">As a delivery partner</a></li>
+            </ul>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+  <div class="container mt-3" th:if="${success != null or error != null}">
+    <div class="alert alert-success" th:if="${success}" th:text="${success}"></div>
+    <div class="alert alert-danger" th:if="${error}" th:text="${error}"></div>
+  </div>
+  <div th:replace="${content}"></div>
+  <footer class="site-footer">
+    <div class="container d-flex flex-wrap justify-content-between gap-3">
+      <div>
+        <div class="brand fs-5 text-white"><i class="bi bi-droplet-half text-warning"></i> DairyConnect</div>
+        <div class="small">Connecting local dairy farmers, consumers and independent delivery partners.</div>
+      </div>
+      <div class="small">
+        <a th:href="@{/register/farmer}">Join as farmer</a> &nbsp;|&nbsp;
+        <a th:href="@{/register/consumer}">Join as consumer</a> &nbsp;|&nbsp;
+        <a th:href="@{/register/delivery}">Become a delivery partner</a>
+        <div class="mt-2">DairyConnect does not employ delivery partners. Payments are cash on pickup or delivery.</div>
+      </div>
+    </div>
+  </footer>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script th:src="@{/js/app.js}"></script>
+</body>
+</html>

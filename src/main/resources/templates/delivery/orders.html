@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{common/layout :: dashboard('My deliveries', ${active}, ~{::main})}">
+<body>
+<main>
+<h1 class="page-title" th:text="${completedView} ? 'Completed and closed deliveries' : 'My deliveries'">My deliveries</h1>
+<p class="page-sub" th:unless="${completedView}">Move each order step by step: choose farmer, collect milk, go out for delivery, mark delivered.</p>
+<div class="panel"><div class="table-wrap"><table class="table align-middle">
+  <thead><tr><th>#</th><th>Milk</th><th>Customer</th><th>Farmer pickup</th><th>Status</th><th th:if="${completedView}">Earned</th><th th:unless="${completedView}">Next step</th></tr></thead><tbody>
+  <tr th:each="o : ${orders}">
+    <td th:text="${o.id}">1</td>
+    <td><span th:text="${@fmt.qty(o.quantity)}">q</span> <small th:text="${o.milkType.label}">Cow</small><br><small class="text-muted" th:text="${@fmt.date(o.serviceDate)} + ', ' + ${o.slot.label}">d</small></td>
+    <td><div th:text="${o.consumer.fullName} + ' (' + ${o.consumer.phone} + ')'">c</div><small class="text-muted" th:text="${o.deliveryAddress} + ' - ' + ${o.deliveryPincode}">addr</small><br><small th:text="'Time: ' + ${o.preferredTime}">t</small></td>
+    <td><th:block th:if="${o.pickupDetailsVisibleToPartner}"><b th:text="${o.farmer.farmName}">Farm</b> (<span th:text="${o.farmer.user.phone}">ph</span>)<br>
+        <small th:text="${o.farmer.addressLine} + ', ' + ${o.farmer.publicLocation} + ' - ' + ${o.farmer.pincode}">address</small>
+        <th:block th:if="${o.farmer.latitude != null}"><br><a class="small" target="_blank" rel="noopener" th:href="'https://www.openstreetmap.org/?mlat=' + ${o.farmer.latitude} + '&amp;mlon=' + ${o.farmer.longitude} + '#map=16/' + ${o.farmer.latitude} + '/' + ${o.farmer.longitude}">Open map</a></th:block></th:block>
+      <span class="text-muted small" th:unless="${o.pickupDetailsVisibleToPartner}" th:text="${o.status.name() == 'FARMER_CONFIRMATION_PENDING'} ? 'Waiting for farmer to confirm' : (${o.farmer != null} ? ${o.farmer.farmName} : 'Not chosen yet')">-</span></td>
+    <td><span class="badge" th:classappend="${o.status.badgeClass}" th:text="${o.statusLabel}">Status</span></td>
+    <td th:if="${completedView}" th:text="${o.completed} ? ${@fmt.money(o.partnerEarning)} : '—'">e</td>
+    <td th:unless="${completedView}">
+      <a class="btn btn-sm btn-primary" th:if="${o.status.name() == 'DELIVERY_ASSIGNED'}" th:href="@{/delivery/orders/{id}/farmers(id=${o.id})}">Choose farmer</a>
+      <form th:if="${o.status.name() == 'FARMER_CONFIRMED'}" th:action="@{/delivery/orders/{id}/collected(id=${o.id})}" method="post" data-confirm="Have you collected the milk from the farmer?"><button class="btn btn-sm btn-primary">Mark collected</button></form>
+      <form th:if="${o.status.name() == 'PICKED_UP'}" th:action="@{/delivery/orders/{id}/out(id=${o.id})}" method="post"><button class="btn btn-sm btn-primary">Out for delivery</button></form>
+      <form th:if="${o.status.name() == 'OUT_FOR_DELIVERY'}" th:action="@{/delivery/orders/{id}/delivered(id=${o.id})}" method="post" data-confirm="Milk handed over and cash collected?"><button class="btn btn-sm btn-primary">Mark delivered</button></form>
+      <span class="small text-muted" th:if="${o.status.name() == 'FARMER_CONFIRMATION_PENDING'}">Waiting for farmer</span></td>
+  </tr>
+  <tr th:if="${#lists.isEmpty(orders)}"><td colspan="7" class="empty"><i class="bi bi-box-seam"></i>Nothing here yet.</td></tr></tbody></table></div></div>
+</main>
+</body>
+</html>

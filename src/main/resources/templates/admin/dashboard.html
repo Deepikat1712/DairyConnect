@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{common/layout :: dashboard('Admin overview', ${active}, ~{::main})}">
+<body>
+<main>
+<h1 class="page-title">Platform overview</h1><p class="page-sub">Live numbers across DairyConnect.</p>
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3"><div class="stat accent"><div class="label">Farmers</div><div class="value" th:text="${farmers}">0</div></div></div>
+  <div class="col-6 col-lg-3"><div class="stat accent"><div class="label">Consumers</div><div class="value" th:text="${consumers}">0</div></div></div>
+  <div class="col-6 col-lg-3"><div class="stat accent"><div class="label">Delivery partners</div><div class="value" th:text="${partners}">0</div></div></div>
+  <div class="col-6 col-lg-3"><div class="stat"><div class="label">Platform revenue</div><div class="value" th:text="${@fmt.money(revenue.total)}">₹0</div><a class="small" th:href="@{/admin/revenue}">Report</a></div></div>
+  <div class="col-6 col-lg-3"><div class="stat"><div class="label">Total bookings</div><div class="value" th:text="${totalBookings}">0</div></div></div>
+  <div class="col-6 col-lg-3"><div class="stat"><div class="label">Completed orders</div><div class="value" th:text="${completed}">0</div></div></div>
+  <div class="col-6 col-lg-3"><div class="stat"><div class="label">Completed deliveries</div><div class="value" th:text="${completedDeliveries}">0</div></div></div>
+  <div class="col-6 col-lg-3"><div class="stat"><div class="label">Cancelled bookings</div><div class="value" th:text="${cancelled}">0</div></div></div>
+  <div class="col-6 col-lg-3"><div class="stat"><div class="label">Out for delivery now</div><div class="value" th:text="${outForDelivery}">0</div></div></div>
+  <div class="col-6 col-lg-3"><div class="stat"><div class="label">Open complaints</div><div class="value" th:text="${openComplaints}">0</div><a class="small" th:href="@{/admin/complaints}">Review</a></div></div>
+</div>
+<div class="panel"><h5>Latest orders</h5><div class="table-wrap"><table class="table align-middle"><thead><tr><th>#</th><th>Consumer</th><th>Milk</th><th>Mode</th><th>Total</th><th>Status</th></tr></thead><tbody>
+  <tr th:each="o : ${recent}"><td th:text="${o.id}">1</td><td th:text="${o.consumer.fullName}">c</td><td th:text="${@fmt.qty(o.quantity)} + ' ' + ${o.milkType.label}">m</td><td th:text="${o.fulfillment.label}">m</td><td th:text="${@fmt.money(o.totalAmount)}">t</td><td><span class="badge" th:classappend="${o.status.badgeClass}" th:text="${o.statusLabel}">Status</span></td></tr>
+  <tr th:if="${#lists.isEmpty(recent)}"><td colspan="6" class="empty">No orders yet.</td></tr></tbody></table></div></div>
+</main>
+</body>
+</html>

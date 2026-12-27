@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{common/layout :: dashboard('All orders', ${active}, ~{::main})}">
+<body>
+<main>
+<h1 class="page-title">All orders</h1><p class="page-sub">Monitor bookings and delivery activity. Cancelling an eligible order restores reserved milk.</p>
+<div class="panel"><div class="table-wrap"><table class="table align-middle"><thead><tr><th>#</th><th>For</th><th>Consumer</th><th>Farmer</th><th>Delivery partner</th><th>Milk</th><th>Mode</th><th>Total</th><th>Platform share</th><th>Status</th><th></th></tr></thead><tbody>
+  <tr th:each="o : ${orders}"><td th:text="${o.id}">1</td><td th:text="${@fmt.date(o.serviceDate)} + ' ' + ${o.slot.label}">d</td><td th:text="${o.consumer.fullName}">c</td>
+    <td th:text="${o.farmer != null} ? ${o.farmer.farmName} : '—'">f</td><td th:text="${o.deliveryPartner != null} ? ${o.deliveryPartner.fullName} : '—'">p</td>
+    <td th:text="${@fmt.qty(o.quantity)} + ' ' + ${o.milkType.label}">m</td><td th:text="${o.fulfillment.label}">m</td><td th:text="${@fmt.money(o.totalAmount)}">t</td>
+    <td th:text="${o.completed} ? ${@fmt.money(o.platformCommission.add(o.farmerCharge))} : '—'">s</td><td><span class="badge" th:classappend="${o.status.badgeClass}" th:text="${o.statusLabel}">Status</span></td>
+    <td><form th:if="${o.cancellable}" th:action="@{/admin/orders/{id}/cancel(id=${o.id})}" method="post" data-confirm="Cancel this order?"><button class="btn btn-sm btn-outline-danger">Cancel</button></form></td></tr>
+  <tr th:if="${#lists.isEmpty(orders)}"><td colspan="11" class="empty">No orders yet.</td></tr></tbody></table></div></div>
+</main>
+</body>
+</html>

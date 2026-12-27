@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{common/site :: site('Log in', ~{::main})}">
+<body>
+<main>
+<div class="container"><div class="auth-box">
+  <div class="panel">
+    <h1 class="h3 mb-1">Welcome back</h1><p class="text-muted">Log in to your DairyConnect account.</p>
+    <div class="alert alert-danger" th:if="${param.error}">Invalid email or password, or your account has been deactivated.</div>
+    <div class="alert alert-success" th:if="${param.logout}">You have been logged out.</div>
+    <form th:action="@{/login}" method="post">
+      <div class="mb-3"><label class="form-label" for="email">Email</label><input class="form-control" type="email" id="email" name="email" required autofocus autocomplete="username"></div>
+      <div class="mb-3"><label class="form-label" for="password">Password</label><input class="form-control" type="password" id="password" name="password" required autocomplete="current-password"></div>
+      <button class="btn btn-primary w-100" type="submit">Log in</button>
+    </form>
+    <hr><div class="small text-center">New here? Register as a <a th:href="@{/register/farmer}">farmer</a>, <a th:href="@{/register/consumer}">consumer</a> or <a th:href="@{/register/delivery}">delivery partner</a>.</div>
+  </div></div></div>
+</main>
+</body>
+</html>

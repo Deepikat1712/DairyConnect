@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{common/layout :: dashboard('Find farmers', ${active}, ~{::main})}">
+<body>
+<main>
+<h1 class="page-title">Find farmers</h1>
+<p class="page-sub">Search by village, area, city, district or pincode. Exact farm addresses are shared only after your booking is confirmed.</p>
+<form method="get" th:action="@{/consumer/search}" class="panel mb-4">
+  <div class="row g-3 align-items-end">
+    <div class="col-md-4"><label class="form-label" for="location">Location</label><input class="form-control" id="location" name="location" th:value="${location}" placeholder="Village, area, city, district or pincode"></div>
+    <div class="col-6 col-md-2"><label class="form-label" for="milkType">Milk</label><select class="form-select" id="milkType" name="milkType"><option value="">Any</option><option th:each="t : ${milkTypes}" th:value="${t}" th:text="${t.label}" th:selected="${t == milkType}">Cow</option></select></div>
+    <div class="col-6 col-md-2"><label class="form-label" for="maxPrice">Max ₹/litre</label><input class="form-control" type="number" min="1" step="1" id="maxPrice" name="maxPrice" th:value="${maxPrice}"></div>
+    <div class="col-6 col-md-2"><label class="form-label" for="date">Date</label><input class="form-control" type="date" id="date" name="date" th:value="${date}" th:min="${today}" th:max="${maxDate}"></div>
+    <div class="col-6 col-md-2"><label class="form-label" for="slot">Slot</label><select class="form-select" id="slot" name="slot"><option value="">Both</option><option th:each="s : ${slots}" th:value="${s}" th:text="${s.label}" th:selected="${s == slot}">Morning</option></select></div>
+    <div class="col-12 d-flex flex-wrap gap-3 align-items-center">
+      <div class="form-check"><input class="form-check-input" type="checkbox" id="onlyAvailable" name="onlyAvailable" value="true" th:checked="${onlyAvailable}"><label class="form-check-label" for="onlyAvailable">Only show farmers with milk available</label></div>
+      <button class="btn btn-primary" type="submit"><i class="bi bi-search"></i> Search</button><a class="btn btn-outline-secondary" th:href="@{/consumer/search}">Clear</a></div>
+  </div>
+</form>
+<p class="text-muted" th:text="${#lists.size(results)} + ' result(s), sorted by lowest price'">0</p>
+<div class="row g-3">
+  <div class="col-md-6 col-xl-4" th:each="c : ${results}"><div class="farm-card">
+    <div class="d-flex justify-content-between"><b class="fs-5" th:text="${c.farmName}">Farm</b><span class="badge text-bg-light border" th:text="${c.milkType.label}">Cow</span></div>
+    <div class="loc"><i class="bi bi-geo-alt"></i> <span th:text="${c.village} + (${c.area} != null ? ', ' + ${c.area} : '') + ', ' + ${c.city}">loc</span></div>
+    <div class="loc" th:if="${c.district != null}" th:text="${c.district} + ' district'">district</div>
+    <div class="small my-1" th:text="${@fmt.rating(c.rating, c.ratingCount)}">rating</div>
+    <div class="my-2"><span class="price fs-4" th:text="${@fmt.money(c.pricePerLitre)}">₹50</span> / litre</div>
+    <div class="d-flex gap-2 flex-wrap mb-3">
+      <span class="litres" th:classappend="${c.morningRemaining.signum() <= 0} ? 'none'" th:text="'Morning ' + ${@fmt.qty(c.morningRemaining)}">m</span>
+      <span class="litres" th:classappend="${c.eveningRemaining.signum() <= 0} ? 'none'" th:text="'Evening ' + ${@fmt.qty(c.eveningRemaining)}">e</span></div>
+    <a class="btn btn-primary mt-auto" th:href="@{/consumer/farmers/{id}(id=${c.productId}, date=${date})}">View &amp; book</a></div></div>
+  <div class="col-12"><div class="panel empty" th:if="${#lists.isEmpty(results)}"><i class="bi bi-search"></i>No farmers match. Try a wider location, or <a th:href="@{/consumer/delivery}">request home delivery</a> and let a delivery partner find milk for you.</div></div>
+</div>
+</main>
+</body>
+</html>

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{common/site :: site('Register', ~{::main})}">
+<body>
+<main>
+<div class="container"><div class="auth-box" style="max-width:720px">
+  <form class="panel" th:action="@{${postUrl}}" th:object="${form}" method="post" novalidate>
+    <h1 class="h3 mb-1">Register as <span th:text="${role.label.toLowerCase()}">farmer</span></h1>
+    <p class="text-muted">One-time registration fee: <b th:text="${@fmt.money(fee)}">₹20</b> (simulated for this demo).</p>
+    <div class="alert alert-danger" th:if="${#fields.hasErrors('*')}"><b>Please fix the following:</b><ul class="mb-0"><li th:each="e : ${#fields.errors('*')}" th:text="${e}">error</li></ul></div>
+    <div class="row g-3">
+      <div class="col-md-6"><label class="form-label" for="fullName">Full name</label><input class="form-control" th:field="*{fullName}" th:errorclass="is-invalid" maxlength="100" required></div>
+      <div class="col-md-6"><label class="form-label" for="phone">Mobile number</label><input class="form-control" th:field="*{phone}" th:errorclass="is-invalid" pattern="[6-9][0-9]{9}" title="10-digit mobile number" required></div>
+      <div class="col-12"><label class="form-label" for="email">Email</label><input class="form-control" type="email" th:field="*{email}" th:errorclass="is-invalid" required></div>
+      <div class="col-md-6"><label class="form-label" for="password">Password (min 8 characters)</label><input class="form-control" type="password" th:field="*{password}" th:errorclass="is-invalid" minlength="8" required autocomplete="new-password"></div>
+      <div class="col-md-6"><label class="form-label" for="confirmPassword">Confirm password</label><input class="form-control" type="password" th:field="*{confirmPassword}" th:errorclass="is-invalid" required autocomplete="new-password"></div>
+
+      <th:block th:if="${role.name() == 'FARMER'}">
+        <div class="col-md-6"><label class="form-label" for="farmName">Farm name</label><input class="form-control" th:field="*{farmName}" maxlength="120"></div>
+        <div class="col-md-6"><label class="form-label" for="village">Village</label><input class="form-control" th:field="*{village}" th:errorclass="is-invalid" maxlength="80" required></div>
+        <div class="col-md-6"><label class="form-label" for="area">Area</label><input class="form-control" th:field="*{area}" maxlength="80"></div>
+        <div class="col-md-6"><label class="form-label" for="city">City</label><input class="form-control" th:field="*{city}" th:errorclass="is-invalid" maxlength="80" required></div>
+        <div class="col-md-6"><label class="form-label" for="district">District</label><input class="form-control" th:field="*{district}" maxlength="80"></div>
+        <div class="col-md-6"><label class="form-label" for="pincode">Pincode</label><input class="form-control" th:field="*{pincode}" th:errorclass="is-invalid" pattern="[1-9][0-9]{5}" required></div>
+        <div class="col-12"><label class="form-label" for="addressLine">Exact farm address (kept private)</label><input class="form-control" th:field="*{addressLine}" maxlength="300"></div>
+      </th:block>
+      <th:block th:if="${role.name() == 'CONSUMER'}">
+        <div class="col-12"><label class="form-label" for="addressLine">Address</label><input class="form-control" th:field="*{addressLine}" th:errorclass="is-invalid" maxlength="300" required></div>
+        <div class="col-md-6"><label class="form-label" for="area">Area</label><input class="form-control" th:field="*{area}" maxlength="80"></div>
+        <div class="col-md-6"><label class="form-label" for="city">City</label><input class="form-control" th:field="*{city}" th:errorclass="is-invalid" maxlength="80" required></div>
+        <div class="col-md-6"><label class="form-label" for="district">District</label><input class="form-control" th:field="*{district}" maxlength="80"></div>
+        <div class="col-md-6"><label class="form-label" for="pincode">Pincode</label><input class="form-control" th:field="*{pincode}" th:errorclass="is-invalid" pattern="[1-9][0-9]{5}" required></div>
+      </th:block>
+      <th:block th:if="${role.name() == 'DELIVERY_PARTNER'}">
+        <div class="col-md-6"><label class="form-label" for="serviceArea">Service area</label><input class="form-control" th:field="*{serviceArea}" th:errorclass="is-invalid" maxlength="150" required></div>
+        <div class="col-md-6"><label class="form-label" for="city">City</label><input class="form-control" th:field="*{city}" th:errorclass="is-invalid" maxlength="80" required></div>
+        <div class="col-md-6"><label class="form-label" for="pincode">Pincode</label><input class="form-control" th:field="*{pincode}" th:errorclass="is-invalid" pattern="[1-9][0-9]{5}" required></div>
+        <div class="col-md-6"><label class="form-label" for="vehicleType">Vehicle</label><input class="form-control" th:field="*{vehicleType}" maxlength="40" placeholder="Bike, scooter, cycle"></div>
+      </th:block>
+
+      <div class="col-12"><div class="form-check"><input class="form-check-input" type="checkbox" th:field="*{feeAccepted}" required>
+        <label class="form-check-label" for="feeAccepted">I confirm the one-time registration fee of <b th:text="${@fmt.money(fee)}">₹20</b>. This is a simulated payment recorded for the demo.</label></div></div>
+    </div>
+    <button class="btn btn-primary w-100 mt-4" type="submit">Create account</button>
+    <div class="small text-center mt-3">Already registered? <a th:href="@{/login}">Log in</a></div>
+  </form></div></div>
+</main>
+</body>
+</html>

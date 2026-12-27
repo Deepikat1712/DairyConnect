@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{common/layout :: dashboard('Earnings', ${active}, ~{::main})}">
+<body>
+<main>
+<h1 class="page-title">Earnings &amp; commission</h1>
+<p class="page-sub">Based on completed deliveries. DairyConnect keeps <b th:text="${commissionPercent} + '%'">5%</b> of each delivery charge.</p>
+<div class="row g-3 mb-4">
+  <div class="col-md-4"><div class="stat"><div class="label">Delivery charges collected</div><div class="value" th:text="${@fmt.money(report.totalGross)}">0</div></div></div>
+  <div class="col-md-4"><div class="stat"><div class="label">Platform commission</div><div class="value" th:text="${@fmt.money(report.totalCharges)}">0</div><small class="text-success" th:if="${waived}">Waived by your plan</small></div></div>
+  <div class="col-md-4"><div class="stat accent"><div class="label">Your earnings</div><div class="value" th:text="${@fmt.money(report.totalNet)}">0</div></div></div>
+</div>
+<div class="panel mb-4"><h5>Monthly history <span class="badge text-bg-light border" th:text="${plan.name} + ' plan'">Basic</span></h5>
+  <div class="table-wrap"><table class="table"><thead><tr><th>Month</th><th>Deliveries</th><th>Litres</th><th>Delivery charges</th><th>Commission</th><th>You earned</th></tr></thead><tbody>
+    <tr th:each="m : ${report.months}"><td th:text="${m.label}">m</td><td th:text="${m.orders}">1</td><td th:text="${@fmt.qty(m.litres)}">l</td><td th:text="${@fmt.money(m.gross)}">g</td><td th:text="${@fmt.money(m.charges)}">c</td><td class="fw-semibold" th:text="${@fmt.money(m.net)}">n</td></tr>
+    <tr th:if="${#lists.isEmpty(report.months)}"><td colspan="6" class="empty">No completed deliveries yet.</td></tr></tbody></table></div></div>
+<div class="row g-3 mb-4">
+  <div class="col-lg-6" th:if="${plan.reportLevel >= 1}"><div class="panel h-100"><h5>Delivery summary</h5>
+    <div class="d-flex justify-content-between py-1"><span>Completed deliveries</span><b th:text="${report.totalOrders}">0</b></div>
+    <div class="d-flex justify-content-between py-1"><span>Average earning per delivery</span><b th:text="${@fmt.money(report.averagePerOrder)}">0</b></div>
+    <div class="d-flex justify-content-between py-1"><span>Litres delivered</span><b th:text="${@fmt.qty(report.totalLitres)}">0</b></div></div></div>
+  <div class="col-lg-6" th:if="${plan.reportLevel >= 2}"><div class="panel h-100"><h5>Performance summary</h5>
+    <div class="d-flex justify-content-between py-1"><span>Completion rate</span><b th:text="${#numbers.formatDecimal(report.completionRate,1,1)} + '%'">100%</b></div>
+    <div class="d-flex justify-content-between py-1"><span>Average rating</span><b th:text="${@fmt.rating(report.averageRating, report.ratingCount)}">-</b></div></div></div>
+  <div class="col-12" th:if="${plan.reportLevel < 1}"><div class="note">Higher plans add delivery summaries and can replace per-order commission. See <a th:href="@{/subscription}">plans</a>.</div></div>
+</div>
+<div class="panel"><h5>Reviews from consumers</h5>
+  <div th:each="r : ${reviews}" class="border-bottom py-2"><b th:text="${r.rating} + ' / 5'">5</b> <span class="small text-muted" th:text="${@fmt.dateTime(r.createdAt)}">d</span><div th:text="${r.reviewText}">t</div></div>
+  <div class="empty" th:if="${#lists.isEmpty(reviews)}">No reviews yet.</div></div>
+</main>
+</body>
+</html>

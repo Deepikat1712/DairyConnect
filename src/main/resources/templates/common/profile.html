@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{common/layout :: dashboard('Profile', ${active}, ~{::main})}">
+<body>
+<main>
+<h1 class="page-title">My profile</h1>
+<p class="page-sub">Keep your details up to date. Your exact address is never shown publicly.</p>
+<form th:action="@{${action}}" th:object="${form}" method="post" class="panel">
+  <div class="row g-3">
+    <div class="col-md-6"><label class="form-label" for="fullName">Full name</label><input class="form-control" th:field="*{fullName}" required maxlength="100"></div>
+    <div class="col-md-6"><label class="form-label" for="phone">Mobile number</label><input class="form-control" th:field="*{phone}" required pattern="[6-9][0-9]{9}" title="10-digit mobile number"></div>
+
+    <th:block th:if="${role == 'FARMER'}">
+      <div class="col-md-6"><label class="form-label" for="farmName">Farm name</label><input class="form-control" th:field="*{farmName}" maxlength="120"></div>
+      <div class="col-md-6"><label class="form-label" for="village">Village</label><input class="form-control" th:field="*{village}" required maxlength="80"></div>
+      <div class="col-md-6"><label class="form-label" for="area">Area</label><input class="form-control" th:field="*{area}" maxlength="80"></div>
+      <div class="col-md-6"><label class="form-label" for="city">City</label><input class="form-control" th:field="*{city}" required maxlength="80"></div>
+      <div class="col-md-6"><label class="form-label" for="district">District</label><input class="form-control" th:field="*{district}" maxlength="80"></div>
+      <div class="col-md-6"><label class="form-label" for="pincode">Pincode</label><input class="form-control" th:field="*{pincode}" required pattern="[1-9][0-9]{5}"></div>
+      <div class="col-12"><label class="form-label" for="addressLine">Exact farm address (private)</label><input class="form-control" th:field="*{addressLine}" maxlength="300">
+        <div class="form-text">Shown only to consumers and delivery partners with a confirmed booking or collection request.</div></div>
+      <div class="col-12"><label class="form-label" for="description">About your farm</label><textarea class="form-control" rows="2" th:field="*{description}" maxlength="500"></textarea></div>
+      <div class="col-12"><label class="form-label">Farm location (click the map to set the pin)</label><div id="pickMap" class="map-box"></div></div>
+      <div class="col-md-6"><label class="form-label" for="latitude">Latitude</label><input class="form-control" th:field="*{latitude}" type="number" step="any" min="-90" max="90"></div>
+      <div class="col-md-6"><label class="form-label" for="longitude">Longitude</label><input class="form-control" th:field="*{longitude}" type="number" step="any" min="-180" max="180"></div>
+    </th:block>
+
+    <th:block th:if="${role == 'CONSUMER'}">
+      <div class="col-12"><label class="form-label" for="addressLine">Address</label><input class="form-control" th:field="*{addressLine}" maxlength="300"></div>
+      <div class="col-md-6"><label class="form-label" for="area">Area</label><input class="form-control" th:field="*{area}" maxlength="80"></div>
+      <div class="col-md-6"><label class="form-label" for="city">City</label><input class="form-control" th:field="*{city}" maxlength="80"></div>
+      <div class="col-md-6"><label class="form-label" for="district">District</label><input class="form-control" th:field="*{district}" maxlength="80"></div>
+      <div class="col-md-6"><label class="form-label" for="pincode">Pincode</label><input class="form-control" th:field="*{pincode}" pattern="[1-9][0-9]{5}"></div>
+    </th:block>
+
+    <th:block th:if="${role == 'DELIVERY_PARTNER'}">
+      <div class="col-md-6"><label class="form-label" for="serviceArea">Service area</label><input class="form-control" th:field="*{serviceArea}" maxlength="150"></div>
+      <div class="col-md-6"><label class="form-label" for="city">City</label><input class="form-control" th:field="*{city}" maxlength="80"></div>
+      <div class="col-md-6"><label class="form-label" for="pincode">Pincode</label><input class="form-control" th:field="*{pincode}" pattern="[1-9][0-9]{5}"></div>
+      <div class="col-md-6"><label class="form-label" for="vehicleType">Vehicle</label><input class="form-control" th:field="*{vehicleType}" maxlength="40" placeholder="Bike, scooter, cycle"></div>
+    </th:block>
+  </div>
+  <div class="mt-4 d-flex gap-2 align-items-center"><button class="btn btn-primary" type="submit">Save profile</button>
+    <span class="text-muted small">Email: <span th:text="${currentUser.email}">email</span></span></div>
+</form>
+</main>
+</body>
+</html>

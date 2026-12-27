@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{common/layout :: dashboard('Bookings', ${active}, ~{::main})}">
+<body>
+<main>
+<h1 class="page-title" th:text="${history} ? 'Order history' : 'Bookings'">Bookings</h1>
+<p class="page-sub" th:text="${history} ? 'Completed, rejected and cancelled orders.' : 'Confirm or reject direct pickup bookings. Delivery orders appear here after you confirm a collection request.'">Sub</p>
+<div class="panel"><div class="table-wrap"><table class="table align-middle">
+  <thead><tr><th>#</th><th>For</th><th>Consumer</th><th>Milk</th><th>Mode</th><th>Amount</th><th>Status</th><th th:unless="${history}">Action</th><th th:if="${history}">You earned</th></tr></thead>
+  <tbody>
+  <tr th:each="b : ${bookings}">
+    <td th:text="${b.id}">1</td>
+    <td><span th:text="${@fmt.date(b.serviceDate)}">d</span><br><small class="text-muted" th:text="${b.slot.label}">Morning</small></td>
+    <td><span th:text="${b.consumer.fullName}">Name</span>
+        <div class="small text-muted" th:if="${b.pickupDetailsVisibleToConsumer}" th:text="${b.consumer.phone}">phone</div></td>
+    <td><span th:text="${@fmt.qty(b.quantity)}">q</span><br><small class="text-muted" th:text="${b.milkType.label}">Cow</small></td>
+    <td><span th:text="${b.fulfillment.label}">m</span>
+        <div class="small text-muted" th:if="${b.delivery and b.deliveryPartner != null}" th:text="'Partner: ' + ${b.deliveryPartner.fullName}">p</div></td>
+    <td><span class="price" th:text="${@fmt.money(b.milkAmount)}">₹</span><br><small class="text-muted" th:text="${b.paymentMethod.label}">COP</small></td>
+    <td><span class="badge" th:classappend="${b.status.badgeClass}" th:text="${b.statusLabel}">Status</span></td>
+    <td th:unless="${history}">
+      <th:block th:if="${b.pickup and b.status.name() == 'PENDING'}">
+        <form th:action="@{/farmer/bookings/{id}/accept(id=${b.id})}" method="post" class="d-inline"><button class="btn btn-sm btn-primary">Accept</button></form>
+        <form th:action="@{/farmer/bookings/{id}/reject(id=${b.id})}" method="post" class="d-inline" data-confirm="Reject this booking?"><button class="btn btn-sm btn-outline-danger">Reject</button></form>
+      </th:block>
+      <form th:if="${b.pickup and b.status.name() == 'CONFIRMED'}" th:action="@{/farmer/bookings/{id}/collected(id=${b.id})}" method="post" data-confirm="Has the consumer collected the milk and paid cash?">
+        <button class="btn btn-sm btn-primary">Mark collected</button></form>
+      <span class="small text-muted" th:if="${b.delivery}">Delivery partner collects</span>
+    </td>
+    <td th:if="${history}" th:text="${b.completed} ? ${@fmt.money(b.milkAmount.subtract(b.farmerCharge))} : '—'">x</td>
+  </tr>
+  <tr th:if="${#lists.isEmpty(bookings)}"><td colspan="9" class="empty"><i class="bi bi-inbox"></i>Nothing here yet.</td></tr>
+  </tbody></table></div>
+  <div class="note mt-2">When an order is completed DairyConnect keeps a <b th:text="${chargePercent} + '%'">3%</b> performance charge on the milk sales amount (waived on plans that replace it). Sales amounts are gross sales, not profit.</div>
+</div>
+</main>
+</body>
+</html>

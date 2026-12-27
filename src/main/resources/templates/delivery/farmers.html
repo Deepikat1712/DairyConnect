@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{common/layout :: dashboard('Choose a farmer', ${active}, ~{::main})}">
+<body>
+<main>
+<a th:href="@{/delivery/orders}" class="small"><i class="bi bi-arrow-left"></i> My deliveries</a>
+<h1 class="page-title mt-1" th:text="'Find milk for order #' + ${b.id}">Find milk</h1>
+<p class="page-sub">Needed: <b th:text="${@fmt.qty(b.quantity)} + ' ' + ${b.milkType.label}">2 L</b> for <b th:text="${@fmt.date(b.serviceDate)} + ', ' + ${b.slot.label} + ' slot'">date</b>. Only farmers with enough stock are shown.</p>
+<form method="get" class="panel mb-3 d-flex gap-2 flex-wrap align-items-end">
+  <div class="flex-grow-1"><label class="form-label" for="location">Search location</label><input class="form-control" id="location" name="location" th:value="${location}" placeholder="Village, area, city, district or pincode"></div>
+  <button class="btn btn-primary">Search</button><a class="btn btn-outline-secondary" th:href="@{/delivery/orders/{id}/farmers(id=${b.id})}">Clear</a></form>
+<div class="row g-3">
+  <div class="col-md-6 col-xl-4" th:each="c : ${farmers}"><div class="farm-card">
+    <b class="fs-5" th:text="${c.farmName}">Farm</b>
+    <div class="loc"><i class="bi bi-geo-alt"></i> <span th:text="${c.village} + (${c.area} != null ? ', ' + ${c.area} : '') + ', ' + ${c.city}">loc</span></div>
+    <div class="small my-1" th:text="${@fmt.rating(c.rating, c.ratingCount)}">rating</div>
+    <div class="my-2"><span class="price fs-4" th:text="${@fmt.money(c.pricePerLitre)}">₹50</span> / L &middot; milk cost <b th:text="${@fmt.money(c.pricePerLitre.multiply(b.quantity))}">₹100</b></div>
+    <span class="litres mb-3" th:text="${@fmt.qty(c.slotRemaining)} + ' available in this slot'">x</span>
+    <form class="mt-auto" th:action="@{/delivery/orders/{id}/request(id=${b.id})}" method="post"><input type="hidden" name="productId" th:value="${c.productId}"><button class="btn btn-primary w-100">Send collection request</button></form></div></div>
+  <div class="col-12"><div class="panel empty" th:if="${#lists.isEmpty(farmers)}"><i class="bi bi-search"></i>No farmer has enough milk for this slot. Try a different location filter or check back later.</div></div>
+</div>
+</main>
+</body>
+</html>

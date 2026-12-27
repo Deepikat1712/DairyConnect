@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{common/layout :: dashboard('Revenue', ${active}, ~{::main})}">
+<body>
+<main>
+<h1 class="page-title">Platform revenue</h1><p class="page-sub">Revenue DairyConnect earned: registration fees, subscriptions, delivery commissions and farmer performance charges.</p>
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg"><div class="stat"><div class="label">Registration fees</div><div class="value fs-4" th:text="${@fmt.money(revenue.registration)}">0</div></div></div>
+  <div class="col-6 col-lg"><div class="stat"><div class="label">Subscriptions</div><div class="value fs-4" th:text="${@fmt.money(revenue.subscription)}">0</div></div></div>
+  <div class="col-6 col-lg"><div class="stat"><div class="label">Delivery commission</div><div class="value fs-4" th:text="${@fmt.money(revenue.deliveryCommission)}">0</div></div></div>
+  <div class="col-6 col-lg"><div class="stat"><div class="label">Performance charges</div><div class="value fs-4" th:text="${@fmt.money(revenue.performance)}">0</div></div></div>
+  <div class="col-12 col-lg"><div class="stat accent"><div class="label">Total revenue</div><div class="value fs-4" th:text="${@fmt.money(revenue.total)}">0</div></div></div>
+</div>
+<div class="panel mb-4"><h5>Monthly revenue</h5><div class="table-wrap"><table class="table"><thead><tr><th>Month</th><th>Registration</th><th>Subscriptions</th><th>Delivery commission</th><th>Performance</th><th>Total</th></tr></thead><tbody>
+  <tr th:each="r : ${revenue.rows}"><td th:text="${r.label}">m</td><td th:text="${@fmt.money(r.registration)}">a</td><td th:text="${@fmt.money(r.subscription)}">b</td><td th:text="${@fmt.money(r.deliveryCommission)}">c</td><td th:text="${@fmt.money(r.performance)}">d</td><td class="fw-semibold" th:text="${@fmt.money(r.total)}">t</td></tr>
+  <tr th:if="${#lists.isEmpty(revenue.rows)}"><td colspan="6" class="empty">No revenue yet.</td></tr></tbody></table></div></div>
+<div class="panel"><h5>Latest commission transactions</h5><div class="table-wrap"><table class="table"><thead><tr><th>Date</th><th>Order</th><th>Charged to</th><th>Type</th><th>Base</th><th>Rate</th><th>Amount</th></tr></thead><tbody>
+  <tr th:each="c : ${transactions}"><td th:text="${@fmt.dateTime(c.createdAt)}">d</td><td th:text="'#' + ${c.booking.id}">#1</td><td th:text="${c.user.fullName}">u</td><td th:text="${c.type.label}">t</td><td th:text="${@fmt.money(c.baseAmount)}">b</td><td th:text="${c.percent} + '%'">p</td><td th:text="${@fmt.money(c.amount)}">a</td></tr>
+  <tr th:if="${#lists.isEmpty(transactions)}"><td colspan="7" class="empty">No commission transactions yet.</td></tr></tbody></table></div>
+  <div class="note mt-2">Charges are calculated on gross completed-order earnings. Gross earnings are not net profit.</div></div>
+</main>
+</body>
+</html>
